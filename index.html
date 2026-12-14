@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Калькулятор смены для водителя такси: чистыми за смену и за час.">
+<title>Чистыми · Калькулятор смены такси</title>
+<style>
+:root{color-scheme:light;--bg:#f4f4ed;--ink:#1c211c;--muted:#565b51;--paper:#fffefa;--line:#dfdfd6;--green:#d4fc78;--dark:#18241d;--error:#a72c24}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+.shell{max-width:1070px;margin:auto;padding:28px clamp(16px,5vw,52px) 25px}.mast{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding-bottom:18px;font-weight:800}.logo{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--green);font:800 21px/1 system-ui}.mast small{margin-left:auto;color:var(--muted);font-size:.77rem;font-weight:650;letter-spacing:.07em;text-transform:uppercase}
+.hero{margin:36px 0 25px}.eyebrow{font-size:.76rem;letter-spacing:.12em;font-weight:800;text-transform:uppercase;color:#466044;margin:0 0 7px}h1{font-size:clamp(2rem,6.2vw,4.3rem);line-height:1.04;letter-spacing:-.055em;margin:0 0 10px}.intro{color:var(--muted);margin:0;max-width:58ch}
+.grid{display:grid;grid-template-columns:1.12fr .88fr;gap:16px;align-items:start}.card{border-radius:24px;padding:24px;background:var(--paper);border:1px solid var(--line);min-width:0}h2{font-size:1.25rem;margin:0 0 16px}.inputs{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{min-width:0}.field label{display:block;font-weight:680;font-size:.88rem;margin-bottom:4px}.control{display:flex;border:1px solid #c9cdc3;background:#fff;border-radius:11px;align-items:center}.control:focus-within{outline:2px solid #446938;outline-offset:1px}.control:has(input[aria-invalid=true]){border-color:var(--error)}.control span{padding:0 11px 0 4px;color:var(--muted);font-size:.85rem;white-space:nowrap}input{width:100%;min-width:0;padding:10px 0 10px 10px;border:0;background:transparent;outline:0;font:inherit;color:inherit}.err{display:block;font-size:.75rem;color:var(--error);margin-top:3px}.err:empty{display:none}.help{font-size:.78rem;color:var(--muted);margin:12px 0 14px}.actions{display:flex;gap:7px;flex-wrap:wrap}button{border:1px solid var(--line);background:#f8f8f1;border-radius:10px;color:inherit;padding:9px 13px;font:650 .83rem/1.25 system-ui;cursor:pointer}button[type=submit]{background:var(--green);border-color:#b9df66}button:hover{filter:brightness(.96)}button:focus-visible{outline:2px solid #446938;outline-offset:2px}
+.result{background:var(--dark);border-color:var(--dark);color:#f7fff0}.result h2{color:#c3d4c6;font-weight:650;margin-bottom:12px}.total{display:block;color:var(--green);font-size:clamp(2rem,4.6vw,3.35rem);letter-spacing:-.045em;line-height:1.08;overflow-wrap:anywhere;font-weight:790;font-variant-numeric:tabular-nums}.total[data-loss=true]{color:#ffb5a7}.unit{color:#c3d4c6;font-size:.88rem;margin:2px 0 14px}.hourly{margin:0 0 15px;font-size:1.07rem;font-variant-numeric:tabular-nums}.result dl{margin:0;border-top:1px solid #415347;padding-top:10px;display:grid;gap:5px;font-size:.86rem}.result dl div{display:flex;justify-content:space-between;gap:12px}.result dt{color:#c3d4c6}.result dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}.result .loss-note{font-size:.84rem;margin:10px 0 0;color:#ffb5a7}.loss-note:empty{display:none}.foot{color:var(--muted);font-size:.8rem;margin:16px 0 0}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.hero{margin:26px 0 19px}.card{padding:18px;border-radius:18px}.mast small{letter-spacing:.04em}.shell{padding-top:18px}}@media(max-width:350px){.inputs{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="shell">
+<div class="mast"><span class="logo" aria-hidden="true">₽</span> Чистыми <small>Калькулятор смены</small></div>
+<header class="hero"><p class="eyebrow">После смены</p><h1>Сколько осталось?</h1><p class="intro">Вычти комиссию и расходы. Узнай, сколько смена принесла чистыми и сколько вышло за час.</p></header>
+<div class="grid">
+<section class="card" aria-labelledby="inputs-title"><h2 id="inputs-title">Данные смены</h2>
+<form id="shift" novalidate>
+<div class="inputs">
+<div class="field"><label for="gross">Выручка до комиссии</label><div class="control"><input id="gross" type="text" inputmode="decimal" maxlength="24" placeholder="Например, 8500" aria-describedby="gross-error" required><span aria-hidden="true">₽</span></div><span class="err" id="gross-error"></span></div>
+<div class="field"><label for="commission">Общая комиссия, %</label><div class="control"><input id="commission" type="text" inputmode="decimal" maxlength="12" placeholder="0" aria-describedby="commission-error"><span aria-hidden="true">%</span></div><span class="err" id="commission-error"></span></div>
+<div class="field"><label for="rent">Аренда, ₽</label><div class="control"><input id="rent" type="text" inputmode="decimal" maxlength="24" placeholder="0" aria-describedby="rent-error"><span aria-hidden="true">₽</span></div><span class="err" id="rent-error"></span></div>
+<div class="field"><label for="fuel">Метан или другое топливо</label><div class="control"><input id="fuel" type="text" inputmode="decimal" maxlength="24" placeholder="0" aria-describedby="fuel-error"><span aria-hidden="true">₽</span></div><span class="err" id="fuel-error"></span></div>
+<div class="field"><label for="other">Другие расходы, ₽</label><div class="control"><input id="other" type="text" inputmode="decimal" maxlength="24" placeholder="0" aria-describedby="other-error"><span aria-hidden="true">₽</span></div><span class="err" id="other-error"></span></div>
+<div class="field"><label for="hours">Длительность, часы</label><div class="control"><input id="hours" type="text" inputmode="decimal" maxlength="12" placeholder="Например, 7,5" aria-describedby="hours-error" required><span aria-hidden="true">ч</span></div><span class="err" id="hours-error"></span></div>
+</div>
+<p class="help">Пустые поля расходов считаются нулём. Введи общий процент от выручки; фиксированные списания укажи отдельно.</p>
+<div class="actions"><button type="submit">Посчитать</button><button type="button" id="example">Заполнить пример</button><button type="reset">Сбросить</button></div>
+</form>
+<noscript><p>Для расчёта включи JavaScript в браузере.</p></noscript>
+</section>
+<section class="card result" aria-labelledby="result-title"><h2 id="result-title">Итог смены</h2>
+<div id="summary" aria-live="polite" aria-atomic="true">
+<strong id="total" class="total">—</strong><p class="unit">чистыми за смену</p>
+<p class="hourly"><strong id="hourly">—</strong> за час</p>
+<p id="loss-note" class="loss-note"></p>
+</div>
+<dl><div><dt>Выручка</dt><dd id="out-gross">—</dd></div><div><dt>Комиссия</dt><dd id="out-fee">—</dd></div><div><dt>Аренда и расходы</dt><dd id="out-fixed">—</dd></div><div><dt>Всего удержаний и расходов</dt><dd id="out-deductions">—</dd></div></dl>
+</section>
+</div>
+<p class="foot">Считает в браузере. Ничего не отправляет и не сохраняет. Учтены только введённые расходы.</p>
+</main>
+<script id="calculator-core">
+'use strict';
+const fields = ['gross', 'commission', 'rent', 'fuel', 'other', 'hours'];
+
+function hundredths(value) {
+  const clean = String(value ?? '').trim().replace(/\u00a0|\u202f/g, ' ').replace(',', '.');
+  if (!clean) return null;
+  if (!/^(?:\d{1,9}|\d{1,3}(?: \d{3}){1,2})(?:\.\d{1,2})?$/.test(clean)) return NaN;
+  const [whole, fraction = ''] = clean.replace(/ /g, '').split('.');
+  return Number(whole) * 100 + Number(fraction.padEnd(2, '0'));
+}
+
+function calculateShift(input) {
+  const errors = {};
+  const data = {};
+  for (const id of fields) {
+    const n = hundredths(input[id]);
+    if (n === null) {
+      if (id === 'gross' || id === 'hours') errors[id] = 'Заполни это поле.';
+      data[id] = 0;
+    } else if (Number.isNaN(n)) {
+      errors[id] = 'Введи число без минуса, до двух знаков после запятой.';
+    } else if (id === 'commission' && n > 10_000) {
+      errors[id] = 'Комиссия должна быть от 0 до 100%.';
+    } else if (id === 'hours' && (n === 0 || n > 2400)) {
+      errors[id] = 'Укажи больше 0 и не больше 24 часов.';
+    } else if (id !== 'hours' && id !== 'commission' && n > 100_000_000) {
+      errors[id] = 'Сумма должна быть не больше 1 000 000 ₽.';
+    } else {
+      data[id] = n;
+    }
+  }
+  if (Object.keys(errors).length) return { errors };
+  const fee = Math.round(data.gross * data.commission / 10_000);
+  const fixed = data.rent + data.fuel + data.other;
+  const deductions = fee + fixed;
+  const net = data.gross - deductions;
+  const roundedHourly = Math.round(Math.abs(net) * 100 / data.hours);
+  return { gross: data.gross, fee, fixed, deductions, net, hourly: net < 0 && roundedHourly ? -roundedHourly : roundedHourly };
+}
+</script>
+<script id="calculator-ui">
+'use strict';
+const byId = id => document.getElementById(id);
+const form = byId('shift');
+const fmt = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const headerFields = { total: 'net', hourly: 'hourly', 'out-gross': 'gross', 'out-fee': 'fee', 'out-fixed': 'fixed', 'out-deductions': 'deductions' };
+
+function render(result) {
+  for (const [element, key] of Object.entries(headerFields)) byId(element).textContent = result && !result.errors ? fmt.format(result[key] / 100) : '—';
+  const loss = Number(result?.net) < 0;
+  byId('total').dataset.loss = String(loss);
+  byId('loss-note').textContent = loss ? 'Расходы превысили выручку.' : '';
+  for (const id of fields) {
+    const msg = result?.errors?.[id] ?? '';
+    byId(id + '-error').textContent = msg;
+    if (msg) byId(id).setAttribute('aria-invalid', 'true');
+    else byId(id).removeAttribute('aria-invalid');
+  }
+}
+function update(focusInvalid = false) {
+  const result = calculateShift(Object.fromEntries(fields.map(id => [id, byId(id).value])));
+  render(result);
+  if (focusInvalid && result.errors) byId(Object.keys(result.errors)[0]).focus();
+}
+let live = false;
+form.addEventListener('submit', event => { event.preventDefault(); live = true; update(true); });
+form.addEventListener('input', () => { if (live) update(); });
+form.addEventListener('reset', () => { live = false; render(null); });
+byId('example').addEventListener('click', () => {
+  const demo = ['8 500', '20', '1500', '600', '', '8'];
+  fields.forEach((id, i) => { byId(id).value = demo[i]; });
+  live = true;
+  update();
+});
+</script>
+</body>
+</html>
